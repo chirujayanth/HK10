@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Customer Segmentation Platform</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        input[type=range] {
+            -webkit-appearance: none; 
+            background: transparent; 
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #8b5cf6;
+            margin-top: -6px; 
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #374151;
+            border-radius: 2px;
+        }
+        
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #111827; }
+        ::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+        
+        .loader {
+            border: 3px solid #374151;
+            border-top: 3px solid #8b5cf6;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(139, 92, 246, 0.6); }
+        }
+    </style>
+</head>
+<body class="bg-black text-gray-100 h-screen flex overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-gray-900 border-r border-gray-800 text-white flex flex-col flex-shrink-0 hidden md:flex">
+        <div class="h-16 flex items-center px-8 border-b border-gray-800">
+            <div class="flex items-center gap-2 font-bold text-lg tracking-wide">
+                <i data-lucide="brain-circuit" class="text-purple-500"></i>
+                <span>SegmentationAI</span>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-4 py-6 space-y-2">
+            <a href="#" class="flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg text-white shadow-lg">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span class="font-medium">Dashboard</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-400 hover:bg-gray-800 hover:text-white rounded-lg transition-colors">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span class="font-medium">Segments</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-400 hover:bg-gray-800 hover:text-white rounded-lg transition-colors">
+                <i data-lucide="file-text" class="w-5 h-5"></i>
+                <span class="font-medium">Reports</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-4 py-3 text-gray-400 hover:bg-gray-800 hover:text-white rounded-lg transition-colors">
+                <i data-lucide="settings" class="w-5 h-5"></i>
+                <span class="font-medium">Settings</span>
+            </a>
+        </nav>
+
+        <div class="p-4 border-t border-gray-800">
+            <div class="flex items-center gap-3">
+                <img src="https://i.pravatar.cc/100?img=11" alt="User" class="w-10 h-10 rounded-full border-2 border-gray-700">
+                <div>
+                    <p class="text-sm font-medium text-white">Admin User</p>
+                    <p class="text-xs text-gray-500">admin@ecom.com</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col min-w-0 overflow-hidden">
+        
+        <!-- Header -->
+        <header class="h-16 bg-gray-900 border-b border-gray-800 flex items-center justify-between px-8 z-10">
+            <h1 class="text-xl font-semibold text-white">AI Customer Segmentation Platform</h1>
+            <div class="flex items-center gap-4">
+                <button class="p-2 text-gray-400 hover:text-purple-400 transition-colors relative">
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full"></span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Scrollable Content -->
+        <div class="flex-1 overflow-y-auto p-8">
+            
+            <div class="max-w-7xl mx-auto space-y-8">
+
+                <!-- Top Section: Inputs -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Upload Card -->
+                    <div class="bg-gray-900 p-6 rounded-xl border border-gray-800 flex flex-col">
+                        <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">1. Data Source</h3>
+                        <div class="flex-1 border-2 border-dashed border-gray-700 rounded-lg bg-gray-800/50 hover:bg-gray-800 transition-colors flex flex-col items-center justify-center p-6 text-center cursor-pointer" id="drop-zone">
+                            <div class="w-12 h-12 bg-gray-700 text-purple-400 rounded-full flex items-center justify-center mb-3">
+                                <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+                            </div>
+                            <p class="text-sm font-medium text-gray-300">Upload CSV Dataset</p>
+                            <p class="text-xs text-gray-500 mt-1">Drag & drop or click to browse</p>
+                            <input type="file" class="hidden" id="file-input" accept=".csv">
+                            <p class="text-xs text-green-400 mt-3 font-medium" id="file-name"></p>
+                        </div>
+                        <button onclick="loadSampleData()" class="mt-3 text-xs text-purple-400 hover:text-purple-300 underline">
+                            Or load sample data
+                        </button>
+                    </div>
+
+                    <!-- Configuration Card -->
+                    <div class="bg-gray-900 p-6 rounded-xl border border-gray-800 flex flex-col">
+                        <h3 class="text-sm font-semibold text-gray-400 uppercase tracking-wider mb-4">2. Configuration</h3>
+                        
+                        <div class="mb-6">
+                            <label class="text-sm font-medium text-gray-300 mb-2 block">Select Features</label>
+                            <div class="space-y-2 text-sm text-gray-400" id="feature-options">
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" value="income" checked class="rounded text-purple-600 focus:ring-purple-500 bg-gray-700 border-gray-600 feature-checkbox">
+                                    <span>Annual Income ($)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" value="spending" checked class="rounded text-purple-600 focus:ring-purple-500 bg-gray-700 border-gray-600 feature-checkbox">
+                                    <span>Spending Score (1-100)</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" value="age" class="rounded text-purple-600 focus:ring-purple-500 bg-gray-700 border-gray-600 feature-checkbox">
+                                    <span>Age</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <input type="checkbox" value="frequency" class="rounded text-purple-600 focus:ring-purple-500 bg-gray-700 border-gray-600 feature-checkbox">
+                                    <span>Purchase Frequency</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <label class="text-sm font-medium text-gray-300">Number of Segments (k)</label>
+                                <span class="text-sm font-bold text-purple-400" id="segment-value">4</span>
+                            </div>
+                            <input type="range" min="2" max="8" value="4" class="w-full" id="segment-slider">
+                        </div>
+                    </div>
+
+                    <!-- Action Card -->
+                    <div class="bg-gray-900 p-6 rounded-xl border border-gray-800 flex flex-col justify-center items-center text-center">
+                        <div class="mb-4 p-3 bg-purple-900/30 rounded-full text-purple-400">
+                            <i data-lucide="sparkles" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2">Ready to Analyze?</h3>
+                        <p class="text-gray-500 text-sm mb-6">Our AI will use K-Means clustering to group your customers based on selected criteria.</p>
+                        <button id="run-btn" class="w-full py-3 px-4 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold rounded-lg shadow-lg shadow-purple-900/50 flex items-center justify-center gap-2 transition-all transform active:scale-95" onclick="runSegmentation()">
+                            <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                            Run Segmentation
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loading-section" class="hidden bg-gray-900 rounded-xl border border-gray-800 p-12 text-center">
+                    <div class="loader mx-auto mb-4"></div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Analyzing Customer Data...</h3>
+                    <p class="text-gray-500 text-sm">Running K-Means clustering algorithm</p>
+                </div>
+
+                <!-- Results Section -->
+                <div id="results-section" class="hidden space-y-6">
+                    
+                    <!-- Summary Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div class="bg-gray-900 p-5 rounded-xl border border-gray-800 border-l-4 border-l-purple-500">
+                            <p class="text-xs text-gray-500 font-medium uppercase">Total Customers</p>
+                            <p class="text-2xl font-bold text-white mt-1" id="total-customers">0</p>
+                        </div>
+                        <div class="bg-gray-900 p-5 rounded-xl border border-gray-800 border-l-4 border-l-blue-500">
+                            <p class="text-xs text-gray-500 font-medium uppercase">Clusters Generated</p>
+                            <p class="text-2xl font-bold text-white mt-1" id="clusters-generated">0</p>
+                        </div>
+                        <div class="bg-gray-900 p-5 rounded-xl border border-gray-800 border-l-4 border-l-pink-500">
+                            <p class="text-xs text-gray-500 font-medium uppercase">Processing Time</p>
+                            <p class="text-2xl font-bold text-white mt-1" id="processing-time">0ms</p>
+                        </div>
+                        <div class="bg-gray-900 p-5 rounded-xl border border-gray-800 border-l-4 border-l-cyan-500">
+                            <p class="text-xs text-gray-500 font-medium uppercase">Convergence</p>
+                            <p class="text-2xl font-bold text-white mt-1" id="convergence">100%</p>
+                        </div>
+                    </div>
+
+                    <!-- Chart & Visualization -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 h-96">
+                        <!-- Chart -->
+                        <div class="lg:col-span-2 bg-gray-900 rounded-xl border border-gray-800 p-6 flex flex-col pulse-glow">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-lg font-semibold text-white">Cluster Visualization</h3>
+                                <select id="chart-view" class="bg-gray-800 border border-gray-700 text-gray-300 text-sm rounded-lg px-3 py-1 focus:ring-purple-500" onchange="updateChart()">
+                                    <option value="scatter">Scatter Plot</option>
+                                    <option value="income">Income Distribution</option>
+                                    <option value="spending">Spending Distribution</option>
+                                </select>
+                            </div>
+                            <div class="flex-1 relative">
+                                <canvas id="clusterChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Segment Breakdown -->
+                        <div class="bg-gray-900 rounded-xl border border-gray-800 p-6 overflow-y-auto" id="segment-breakdown">
+                            <h3 class="text-lg font-semibold text-white mb-4">Segment Breakdown</h3>
+                            <div class="space-y-3" id="segment-cards">
+                                <!-- Dynamic content -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Data Table Preview -->
+                    <div class="bg-gray-900 rounded-xl border border-gray-800 overflow-hidden">
+                        <div class="p-6 border-b border-gray-800 flex justify-between items-center">
+                            <h3 class="text-lg font-semibold text-white">Segmented Customer Data</h3>
+                            <button onclick="downloadCSV()" class="flex items-center gap-2 px-4 py-2 bg-gray-800 hover:bg-gray-700 text-white text-sm font-medium rounded-lg border border-gray-700 transition-colors">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                Download CSV
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-left text-gray-400">
+                                <thead class="text-xs text-gray-500 uppercase bg-gray-800/50">
+                                    <tr>
+                                        <th class="px-6 py-3">ID</th>
+                                        <th class="px-6 py-3">Income</th>
+                                        <th class="px-6 py-3">Spending</th>
+                                        <th class="px-6 py-3">Age</th>
+                                        <th class="px-6 py-3">Segment</th>
+                                        <th class="px-6 py-3">Profile</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-800" id="customer-table">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createAll();
+
+        // Global variables
+        let customerData = [];
+        let segmentedData = [];
+        let clusterChart = null;
+
+        // Segment names and colors
+        const segmentProfiles = [
+            { name: 'Premium Spenders', color: '#8b5cf6', desc: 'High Income, High Spending' },
+            { name: 'Careful Savers', color: '#3b82f6', desc: 'High Income, Low Spending' },
+            { name: 'Budget Buyers', color: '#06b6d4', desc: 'Low Income, High Spending' },
+            { name: 'Essential Shoppers', color: '#ec4899', desc: 'Low Income, Low Spending' },
+            { name: 'Moderate Spenders', color: '#10b981', desc: 'Medium Income, Medium Spending' },
+            { name: 'Young Professionals', color: '#f59e0b', desc: 'Young, Growing Income' },
+            { name: 'Senior Value', color: '#ef4444', desc: 'Mature, Value-Focused' },
+            { name: 'Aspirational', color: '#14b8a6', desc: 'Rising Middle Class' }
+        ];
+
+        // Slider event listener
+        document.getElementById('segment-slider').addEventListener('input', function(e) {
+            document.getElementById('segment-value').textContent = e.target.value;
+        });
+
+        // File upload
